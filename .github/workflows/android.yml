@@ -30,18 +30,20 @@ jobs:
           unzip -q *.zip -d extracted
           echo "PROJECT_DIR=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -1)" >> $GITHUB_ENV
 
-      - name: Build APK
-        run: |
-          cd "$PROJECT_DIR"
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            gradle assembleDebug
-          fi
+              - name: Build APK
+          run: |
+            keytool -genkeypair -v \
+              -keystore "$GITHUB_WORKSPACE/extracted/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AEVION-GLOBAL-APK
-          path: extracted/**/build/outputs/apk/debug/*.apk
+            cd "$PROJECT_DIR"
+            if [ -f gradlew ]; then
+              chmod +x gradlew
+              ./gradlew assembleDebug
+            else
+              gradle assembleDebug
+            fi
